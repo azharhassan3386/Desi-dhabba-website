@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dasi Dhabba | Desi Food, Real Taste</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="nav"><a class="brand" href="#home"><span class="brand-mark">DD</span><span><b>Dasi</b> Dhabba<small>Desi food • real taste</small></span></a>
+<nav><a href="#home">Home</a><a href="#menu">Menu</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+<button class="cart-btn" onclick="openCart()">🛒 <span>Order</span> <b id="count">0</b></button></header>
+
+<main>
+<section id="home" class="hero"><div class="hero-copy"><div class="eyebrow">★ AUTHENTIC DESI KITCHEN</div><h1>Ghar jaisa<br><em>khana.</em> Dhabba<br>jaisa <em>maza.</em></h1><p>Hot karahi, smoky BBQ, fresh tandoor and chai — made with desi love and served with a smile.</p><div class="hero-actions"><a class="primary" href="#menu">Explore Menu <span>→</span></a><a class="ghost" href="#about">Our Story</a></div><div class="trust"><span>🔥 Freshly cooked</span><span>🥘 Authentic recipes</span><span>🚗 Local delivery</span></div></div>
+<div class="hero-card"><div class="plate">🍗</div><div class="card-tag">TODAY'S SPECIAL</div><h3>Chicken Karahi</h3><p>Tomato • ginger • green chilli</p><strong>Rs. 1,299</strong><button onclick="add(1)">Add to order +</button></div></section>
+
+<section id="menu" class="menu section"><div class="section-head"><div><div class="eyebrow">OUR MENU</div><h2>Apni pasand ka <em>khana</em></h2><p>Simple ingredients. Bold desi flavours.</p></div><input id="search" oninput="renderProducts()" placeholder="Search dishes... 🔎"></div>
+<div class="chips" id="chips"><button class="active" onclick="filterCat('All',this)">All</button><button onclick="filterCat('Karahi',this)">Karahi</button><button onclick="filterCat('BBQ',this)">BBQ</button><button onclick="filterCat('Rice & Biryani',this)">Rice & Biryani</button><button onclick="filterCat('Tandoor',this)">Tandoor</button><button onclick="filterCat('Desi Favorites',this)">Desi Favorites</button><button onclick="filterCat('Drinks',this)">Drinks</button></div>
+<div class="grid" id="grid">{% for p in products %}<article class="food-card" data-category="{{ p.category }}" data-name="{{ p.name|lower }}"><div class="food-pic">{{ p.emoji }}<span>{{ p.category }}</span></div><div class="food-body"><h3>{{ p.name }}</h3><p>{{ p.description }}</p><div class="food-foot"><strong>Rs. {{ '%.0f'|format(p.price) }}</strong><button onclick="add({{p.id}})">Add +</button></div></div></article>{% endfor %}</div></section>
+
+<section id="about" class="about section"><div class="about-art"><div class="stamp">EST.<br><b>2026</b></div><div class="big-emoji">🥘</div></div><div><div class="eyebrow">HAMARI KAHANI</div><h2>Jahan khana sirf khana nahi, <em>yaad</em> hota hai.</h2><p>Dasi Dhabba is built around the food we grew up loving: sizzling karahi, tandoori naan, smoky BBQ and a cup of strong chai. No complicated fuss — just honest desi flavour.</p><div class="stats"><div><b>100%</b><span>Desi flavour</span></div><div><b>Fresh</b><span>Cooked to order</span></div><div><b>12+</b><span>Signature dishes</span></div></div></div></section>
+
+<section class="banner"><div><div class="eyebrow">BHOOK LAG RAHI HAI?</div><h2>Chalo, kuch <em>desi</em> ho jaye!</h2></div><a class="primary" href="#menu">Order Now →</a></section>
+<section id="contact" class="contact section"><div><div class="eyebrow">COME SAY SALAAM</div><h2>Milte hain <em>Dasi Dhabba</em> par.</h2></div><div class="contact-grid"><div><span>📍</span><b>Location</b><p>Main Food Street, Your City</p></div><div><span>☎️</span><b>Call</b><p>0300 123 4567</p></div><div><span>⏰</span><b>Open Daily</b><p>11:00 AM — 11:30 PM</p></div></div></section>
+</main>
+<footer><div class="brand"><span class="brand-mark">DD</span><span><b>Dasi</b> Dhabba<small>Desi food • real taste</small></span></div><p>© 2026 Dasi Dhabba. Made with ❤️ for desi food lovers.</p></footer>
+
+<div id="modal" class="modal"><div class="modal-box"><button class="close" onclick="closeCart()">×</button><div class="eyebrow">YOUR ORDER</div><h2>Cart <span>🛒</span></h2><div id="items"></div><div class="total"><span>Total</span><b>Rs. <span id="total">0</span></b></div><form id="checkout"><input name="name" placeholder="Your name" required><input name="email" type="email" placeholder="Email address" required><textarea name="address" placeholder="Delivery address" required></textarea><button class="primary full" type="submit">Place Order →</button></form><p id="msg" class="msg"></p></div></div>
+<script>
+const products={{ products|tojson }}; let cart=JSON.parse(localStorage.getItem('dasiCart')||'[]'); let activeCat='All';
+function save(){localStorage.setItem('dasiCart',JSON.stringify(cart));renderCart()}
+function add(id){let x=cart.find(i=>i.id===id);if(x)x.qty++;else cart.push({id,qty:1});save();openCart()}
+function filterCat(cat,btn){activeCat=cat;document.querySelectorAll('.chips button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderProducts()}
+function renderProducts(){const q=(document.getElementById('search').value||'').toLowerCase();document.querySelectorAll('.food-card').forEach(e=>{e.style.display=(activeCat==='All'||e.dataset.category===activeCat)&&e.dataset.name.includes(q)?'block':'none'})}
+function qty(id,n){let x=cart.find(i=>i.id===id);if(!x)return;x.qty+=n;if(x.qty<=0)cart=cart.filter(i=>i.id!==id);save()}
+function removeItem(id){cart=cart.filter(i=>i.id!==id);save()}
+function renderCart(){let box=document.getElementById('items'),total=0,count=0;box.innerHTML='';cart.forEach(i=>{let p=products.find(x=>x.id===i.id);if(!p)return;total+=p.price*i.qty;count+=i.qty;box.innerHTML+=`<div class="cart-row"><div><b>${p.emoji} ${p.name}</b><small>Rs. ${p.price.toFixed(0)} each</small></div><div class="controls"><button onclick="qty(${p.id},-1)">−</button><b>${i.qty}</b><button onclick="qty(${p.id},1)">+</button><button class="trash" onclick="removeItem(${p.id})">×</button></div></div>`});if(!cart.length)box.innerHTML='<div class="empty">Your cart is empty.<br><small>Add something delicious from the menu.</small></div>';document.getElementById('total').textContent=total.toFixed(0);document.getElementById('count').textContent=count}
+function openCart(){renderCart();document.getElementById('modal').style.display='flex'}function closeCart(){document.getElementById('modal').style.display='none'}
+document.getElementById('checkout').onsubmit=async e=>{e.preventDefault();if(!cart.length)return;let f=new FormData(e.target);let r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:{name:f.get('name'),email:f.get('email'),address:f.get('address')},items:cart})});let d=await r.json();let msg=document.getElementById('msg');msg.textContent=r.ok?`🎉 Order #${d.order_id} confirmed! Total: Rs. ${d.total}`:`❌ ${d.error}`;msg.className='msg '+(r.ok?'success':'error');if(r.ok){cart=[];save();e.target.reset()}};renderCart();
+</script></body></html>
